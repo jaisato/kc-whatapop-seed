@@ -74,8 +74,28 @@ describe('rutas de la aplicación', () => {
     ]);
     const reset = await navegacion;
 
-    expect(reset.products().map((p) => p.name)).toEqual(['Vendido']);
+    expect(reset.products()?.map((p) => p.name)).toEqual(['Vendido']);
     expect(harness.routeNativeElement?.textContent).toContain('Poner Vendido a la venta');
+  });
+
+  it('/reset con la API caída lo avisa en vez de dejar la página en blanco', async () => {
+    const navegacion = harness.navigateByUrl('/reset', ProductResetComponent);
+    (await peticion(`${API}/products?${ORDEN}&state=sold`)).flush('Error', {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+    await navegacion;
+
+    // Antes el error del resolver cancelaba la navegación: abriendo /reset la página se quedaba
+    // en blanco y, desde el listado, «Reset de productos» no hacía nada.
+    expect(TestBed.inject(Router).url).toBe('/reset');
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain(
+      'No se han podido cargar los productos vendidos. Inténtalo de nuevo.',
+    );
+    // Sin datos no se sabe si quedan vendidos: no se afirma que todos estén a la venta.
+    expect(harness.routeNativeElement?.textContent).not.toContain(
+      'Todos los productos están a la venta.',
+    );
   });
 
   it('cualquier otra ruta redirige a /products', async () => {

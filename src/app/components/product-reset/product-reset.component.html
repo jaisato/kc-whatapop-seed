@@ -1,4 +1,9 @@
 <div class="row">
+  @if (_loadError()) {
+    <div class="text-center" role="alert">
+      <span>No se han podido cargar los productos vendidos. Inténtalo de nuevo.</span>
+    </div>
+  }
   @if (_resetError()) {
     <div class="text-center" role="alert">
       <span>No se ha podido poner el producto a la venta. Inténtalo de nuevo.</span>
@@ -17,7 +22,8 @@
       </ul>
     </div>
   }
-  @if (_products().length === 0) {
+  <!-- Sin la lista (la carga ha fallado) no se sabe si queda alguno vendido. -->
+  @if (!_loadError() && _products().length === 0) {
     <div class="text-center">
       <span>Todos los productos están a la venta.</span>
     </div>
