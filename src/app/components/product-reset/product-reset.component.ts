@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 
@@ -13,11 +13,12 @@ export class ProductResetComponent implements OnInit {
   private readonly _productService = inject(ProductService);
 
   // Productos vendidos del resolver de la ruta (soldProductsResolver), que
-  // withComponentInputBinding() entrega como input.
-  readonly products = input.required<Product[]>();
+  // withComponentInputBinding() entrega como input. null si no se han podido cargar.
+  readonly products = input.required<Product[] | null>();
+  protected readonly _loadError = computed(() => this.products() === null);
   // Sin zone.js, lo que se asigna dentro de un subscribe() solo se repinta si es un
   // signal. La lista parte de la del resolver y se actualiza al reponer cada producto.
-  protected readonly _products = linkedSignal(() => this.products());
+  protected readonly _products = linkedSignal(() => this.products() ?? []);
   private readonly _productStream$ = new Subject<number>();
   // Si la última reposición ha fallado; el producto sigue en la lista para reintentar.
   protected readonly _resetError = signal(false);

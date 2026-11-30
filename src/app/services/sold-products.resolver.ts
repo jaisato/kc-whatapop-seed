@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
+import { catchError, of } from 'rxjs';
 
 import { Product } from '../models/product';
 import { ProductService } from './product.service';
@@ -22,9 +23,15 @@ import { ProductFilter } from '../models/product-filter';
 |    ya vendido; quizá te ayude con este punto.                    |
 |~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 
-export const soldProductsResolver: ResolveFn<Product[]> = () => {
+// null si la API falla (caída, error del servidor): la ruta se activa igual y ProductResetComponent
+// lo avisa. Sin esto el error del resolver cancelaba la navegación, como pasaba en el detalle: al
+// abrir /reset directamente la página se quedaba en blanco con el error en la consola, y desde el
+// listado el enlace «Reset de productos» no hacía nada.
+export const soldProductsResolver: ResolveFn<Product[] | null> = () => {
   let filter: ProductFilter = {};
   filter.state = 'sold';
 
-  return inject(ProductService).getProducts(filter);
+  return inject(ProductService)
+    .getProducts(filter)
+    .pipe(catchError(() => of(null)));
 };
