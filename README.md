@@ -30,7 +30,8 @@ npm start
 - `npm run api`: la API en <http://localhost:5000> (`/products`, `/categories` y `/users`), a partir
   de `db.json`. Es json-server 0.17.4 usado como módulo desde `server.mjs`, para que solo acepte
   peticiones CORS de la aplicación (`http://localhost:4200`; si cambias el puerto de `ng serve`, cambia
-  también `ORIGEN_PERMITIDO`). Las compras y los resets de productos se guardan en `db.json`.
+  también `ORIGEN_PERMITIDO`) y no responda JSONP (`?callback=` se ignora). Las compras y los resets
+  de productos se guardan en `db.json`.
 - `ng serve`: la aplicación en <http://localhost:4200>.
 
 `npm ci` no ejecuta los scripts de instalación de las dependencias (`ignore-scripts=true` en `.npmrc`):

@@ -34,6 +34,12 @@ app.use((req, res, next) => {
     res.end('Origen no permitido');
     return;
   }
+  // El router de json-server contesta con res.jsonp(): con ?callback=nombre, la respuesta deja de
+  // ser JSON y pasa a ser JavaScript que llama a esa función con los datos. Un
+  // <script src="http://localhost:5000/db?callback=robar"> en cualquier web (un GET sin Origin, que
+  // no pasa por CORS) leía así db.json entero. La aplicación no usa JSONP y json-server no filtra
+  // por ese parámetro: sin él, res.jsonp() responde el JSON de siempre.
+  delete req.query.callback;
   res.setHeader('Vary', 'Origin');
   if (req.headers.origin === ORIGEN_PERMITIDO) {
     res.setHeader('Access-Control-Allow-Origin', ORIGEN_PERMITIDO);
