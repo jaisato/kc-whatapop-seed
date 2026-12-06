@@ -25,6 +25,17 @@ app.use((req, res, next) => {
     res.end('Host no permitido');
     return;
   }
+  // Los navegadores actuales dicen en Sec-Fetch-Site de qué sitio sale cada petición. La aplicación
+  // (localhost:4200) es el mismo sitio que la API, porque el puerto no cuenta, y escribir la URL en
+  // la barra es «none»: «cross-site» solo puede venir de otra web. Un <img>, un <script> o un fetch
+  // no-cors de esa web no llevan Origin y llegaban al router, y json-server compila los filtros
+  // _like como expresiones regulares: un solo GET a /products?description_like=([^<]*)*$x dejaba
+  // la API colgada para todos. Sin la cabecera (otros clientes, navegadores antiguos) sigue igual.
+  if (req.headers['sec-fetch-site'] === 'cross-site') {
+    res.statusCode = 403;
+    res.end('Peticiones de otros sitios no permitidas');
+    return;
+  }
   // CORS solo impide leer la respuesta: un formulario de otra web (POST urlencoded, sin
   // preflight) llegaba igualmente al router y creaba o cambiaba registros de db.json (CSRF).
   // Las escrituras con un Origin distinto del de `ng serve` se rechazan antes de tocar nada.
